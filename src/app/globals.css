@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand Colors */
+  --color-cream: #FFF4ED;
+  --color-dark-brown: #331E11;
+  --color-accent: #FD7E2F;
+  --color-accent-faded: rgba(253, 126, 47, 0.4);
+  --color-pure-black: #000000;
+  --color-pure-white: #FFFFFF;
+  --color-white-faded: rgba(255, 255, 255, 0.4);
+  --color-sand-surface: #EFE3DA;
+  --color-sand-border: rgba(51, 30, 17, 0.12);
+}
+
+@theme inline {
+  /* Typography Tokens (mapped to next/font/google CSS variables) */
+  --font-sans: var(--font-plus-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-abhaya-libre), "Abhaya Libre", Georgia, serif;
+  --font-hero-accent: "Bookman Old Style", var(--font-libre-baskerville), Georgia, serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-cream);
+    color: var(--color-dark-brown);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-dark-brown);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--color-accent-faded);
+    color: var(--color-dark-brown);
+  }
+}
+
+/* Smooth mobile trust-strip ticker */
+@keyframes trust-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-trust-marquee {
+  animation: trust-marquee 22s linear infinite;
+  will-change: transform;
+}
+
+.animate-tiktok-marquee {
+  animation: trust-marquee 38s linear infinite;
+  will-change: transform;
+}
+
+.animate-tiktok-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-trust-marquee,
+  .animate-tiktok-marquee {
+    animation: none;
+  }
+}
+
+/* Clean hidden scrollbar for mobile TikTok snap carousel */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
