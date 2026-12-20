@@ -8,24 +8,28 @@ interface CardVideoProps {
   poster?: string;
   label: string;
   className?: string;
+  /** Play promptly on mount (used on the Product Details primary media frame) */
+  eagerPlay?: boolean;
 }
 
 /**
- * Mobile-safe looping video renderer for product catalog cards.
- * Plays only when the card is inside/near the viewport via IntersectionObserver,
- * pauses when scrolled away or when prefers-reduced-motion is active, and keeps
- * a neutral #D8D8D8 surface underneath while buffering to prevent black flashes.
+ * Mobile-safe looping video renderer for product catalog cards & detail views.
+ * Plays only when the card is inside/near the viewport via IntersectionObserver
+ * (or immediately on mount when `eagerPlay` is true), pauses when scrolled away
+ * or when prefers-reduced-motion is active, and keeps a neutral #D8D8D8 surface
+ * underneath while buffering to prevent black flashes.
  */
 export function CardVideo({
   src,
   poster,
   label,
   className = "",
+  eagerPlay = false,
 }: CardVideoProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const [inView, setInView] = useState(false);
+  const [inView, setInView] = useState(eagerPlay);
   const [hasFrame, setHasFrame] = useState(false);
 
   const encodedSrc = src ? encodeURI(src) : "";
@@ -72,7 +76,8 @@ export function CardVideo({
           muted
           loop
           playsInline
-          preload="metadata"
+          autoPlay={eagerPlay && !prefersReducedMotion}
+          preload={eagerPlay ? "auto" : "metadata"}
           aria-label={label}
           onLoadedData={(e) => {
             setHasFrame(true);

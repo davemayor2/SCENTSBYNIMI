@@ -8,16 +8,23 @@ import { Menu, X, ArrowUpRight, MessageCircle } from "lucide-react";
 import { brandMeta, contactLink, navLinks } from "@/data/homeData";
 import { LUXURY_EASE } from "@/lib/motion";
 
-export function Navbar() {
+interface NavbarProps {
+  /** Optional parent route to highlight in accent color (e.g. on `/products/[slug]`) */
+  activeHref?: string;
+}
+
+export function Navbar({ activeHref }: NavbarProps = {}) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
 
-  const isActiveRoute = (href: string) =>
-    href === "/"
+  const isActiveRoute = (href: string) => {
+    if (activeHref) return activeHref === href;
+    return href === "/"
       ? pathname === "/"
       : pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);

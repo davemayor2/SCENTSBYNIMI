@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion, useInView } from "motion/react";
 import { latestProductsData, type ProductItem } from "@/data/homeData";
 import { SafeImage } from "@/components/ui/SafeImage";
-import { StaircaseCard } from "@/components/ui/StaircaseCard";
+import { ProductWipeCard } from "@/components/catalog/ProductWipeCard";
 import { LUXURY_EASE, REVEAL_VIEWPORT } from "@/lib/motion";
 
 function useIsDesktopGrid(): boolean {
@@ -30,7 +30,7 @@ function chunkIntoRows<T>(items: T[], size: number): T[][] {
   return rows;
 }
 
-function ProductStaircaseRow({
+function ProductWipeRow({
   products,
   isDesktop,
 }: {
@@ -38,7 +38,7 @@ function ProductStaircaseRow({
   isDesktop: boolean;
 }) {
   const rowRef = useRef<HTMLDivElement | null>(null);
-  const inView = useInView(rowRef, { once: true, amount: 0.14 });
+  const rowInView = useInView(rowRef, { once: true, amount: 0.14 });
 
   return (
     <div
@@ -46,10 +46,10 @@ function ProductStaircaseRow({
       className="relative grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4"
     >
       {products.map((product, colIndex) => (
-        <StaircaseCard
+        <ProductWipeCard
           key={product.id}
           colIndex={colIndex}
-          revealed={inView}
+          rowRevealed={isDesktop ? rowInView : undefined}
           isMobile={!isDesktop}
         >
           <motion.article whileTap={{ scale: 0.985 }} className="group">
@@ -76,7 +76,7 @@ function ProductStaircaseRow({
                 )}
               </div>
 
-              {/* Product Details (rises as one solid unit with image) */}
+              {/* Product Details */}
               <div className="mt-3.5 px-0.5">
                 <h3 className="text-sm font-semibold leading-snug text-pure-black transition-colors duration-200 group-hover:text-accent sm:text-base">
                   {product.name}
@@ -90,7 +90,7 @@ function ProductStaircaseRow({
               </div>
             </Link>
           </motion.article>
-        </StaircaseCard>
+        </ProductWipeCard>
       ))}
     </div>
   );
@@ -107,7 +107,7 @@ export function LatestProducts() {
   return (
     <section
       aria-labelledby="latest-products-heading"
-      className="mx-auto max-w-[1680px] overflow-x-clip px-3 pb-24 pt-16 sm:px-4 sm:pb-28 sm:pt-20 lg:px-5 lg:pb-36 lg:pt-24"
+      className="mx-auto max-w-[1680px] overflow-x-clip px-3 py-16 sm:px-4 sm:py-20 lg:px-5 lg:py-24"
     >
       {/* Split Header */}
       <div className="mb-9 flex flex-col justify-between gap-4 md:mb-12 md:flex-row md:items-end">
@@ -133,10 +133,10 @@ export function LatestProducts() {
         </motion.p>
       </div>
 
-      {/* Vauren Diagonal Staircase Product Rows */}
+      {/* Bottom-to-Top Wipe Reveal Product Rows */}
       <div className="space-y-8 sm:space-y-10 lg:space-y-12">
         {rows.map((rowProducts, rowIndex) => (
-          <ProductStaircaseRow
+          <ProductWipeRow
             key={`row-${rowIndex}-${rowProducts[0]?.id ?? rowIndex}`}
             products={rowProducts}
             isDesktop={isDesktop}

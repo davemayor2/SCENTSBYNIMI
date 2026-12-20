@@ -376,7 +376,7 @@ export const latestProductsData = {
       priceNaira: "₦38,500",
       tag: "Bestseller",
       image: "/images/products/velvet-amber-elixir.jpg",
-      href: "/shop/velvet-amber-elixir",
+      href: "/products/velvet-amber-elixir",
     },
     {
       id: "prod-2",
@@ -386,7 +386,7 @@ export const latestProductsData = {
       priceNaira: "₦22,000",
       tag: "Pure Oil",
       image: "/images/products/silk-oud-oil.jpg",
-      href: "/shop/nimis-silk-oud-oil",
+      href: "/products/nimis-silk-oud-oil",
     },
     {
       id: "prod-3",
@@ -396,7 +396,7 @@ export const latestProductsData = {
       priceNaira: "₦54,000",
       tag: "Layering Set",
       image: "/images/products/golden-hour-duo.jpg",
-      href: "/shop/golden-hour-duo",
+      href: "/products/golden-hour-duo",
     },
     {
       id: "prod-4",
@@ -406,7 +406,7 @@ export const latestProductsData = {
       priceNaira: "₦42,000",
       tag: "New Arrival",
       image: "/images/products/midnight-fleur.jpg",
-      href: "/shop/midnight-fleur",
+      href: "/products/midnight-fleur",
     },
   ] as ProductItem[],
 };
@@ -522,6 +522,13 @@ export const tiktokStripData = {
       views: "",
       image: "/images/tiktok/tiktok-7.png",
       href: "https://www.tiktok.com/@scentsbynimi/photo/7720972019059248392?is_from_webapp=1&sender_device=pc",
+    },
+    {
+      id: "tt-8",
+      title: "Mini Vlog",
+      views: "",
+      image: "/images/tiktok/tiktok-8.jpg",
+      href: "https://www.tiktok.com/@scentsbynimi/video/7721417593113955602?is_from_webapp=1&sender_device=pc",
     },
   ] as TikTokReel[],
 };

@@ -159,11 +159,11 @@ export function EditorialCollectionView({
         </div>
       </section>
 
-      {/* 3. Product Grid — Diagonal Staircase Scroll-Linked Rise */}
+      {/* 3. Product Grid — Bottom-to-Top Wipe Reveal */}
       <section
         id={productsSection.id}
         aria-labelledby={gridHeadingId}
-        className="mx-auto w-full max-w-[1680px] scroll-mt-24 px-4 pb-32 pt-6 sm:px-6 sm:pb-40 sm:pt-8 lg:px-12 lg:pb-48 lg:pt-10"
+        className="mx-auto w-full max-w-[1680px] scroll-mt-24 px-4 pb-16 pt-6 sm:px-6 sm:pb-20 sm:pt-8 lg:px-12 lg:pb-24 lg:pt-10"
       >
         <motion.h2
           id={gridHeadingId}

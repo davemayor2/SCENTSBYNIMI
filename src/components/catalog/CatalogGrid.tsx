@@ -16,7 +16,7 @@ export function CatalogGrid({ data }: CatalogGridProps) {
   return (
     <section
       aria-labelledby="catalog-heading"
-      className="mx-auto w-full max-w-[1680px] overflow-x-clip px-4 pb-36 pt-10 sm:px-6 sm:pb-44 sm:pt-14 lg:px-12 lg:pb-52 lg:pt-16"
+      className="mx-auto w-full max-w-[1680px] overflow-x-clip px-4 pb-20 pt-10 sm:px-6 sm:pb-24 sm:pt-14 lg:px-12 lg:pb-28 lg:pt-16"
     >
       {/* Split Editorial Page Header (mount entrance animation) */}
       <header className="mb-12 sm:mb-14 lg:mb-16">
@@ -51,8 +51,8 @@ export function CatalogGrid({ data }: CatalogGridProps) {
         </div>
       </header>
 
-      {/* Responsive Scroll-Linked Diagonal Staircase Product Grid */}
-      <CatalogStaircaseGrid products={data.products} />
+      {/* Responsive Bottom-to-Top Wipe Reveal Product Grid */}
+      <CatalogStaircaseGrid products={data.products} revealFirstRowOnMount />
     </section>
   );
 }

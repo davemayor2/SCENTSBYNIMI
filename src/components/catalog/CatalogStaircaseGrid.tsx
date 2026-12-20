@@ -1,39 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  type MotionValue,
-} from "motion/react";
+import { useInView } from "motion/react";
 import type { CatalogProduct } from "@/data/perfumesData";
 import { ProductCard } from "@/components/catalog/ProductCard";
-
-interface ColumnSpec {
-  range: [number, number];
-  yOffset: [number, number];
-}
-
-const DESKTOP_SPECS: ColumnSpec[] = [
-  { range: [0, 0.72], yOffset: [30, 0] },
-  { range: [0.04, 0.8], yOffset: [75, 0] },
-  { range: [0.08, 0.88], yOffset: [125, 0] },
-  { range: [0.12, 0.96], yOffset: [175, 0] },
-];
-
-const TABLET_SPECS: ColumnSpec[] = [
-  { range: [0, 0.74], yOffset: [28, 0] },
-  { range: [0.06, 0.84], yOffset: [76, 0] },
-  { range: [0.12, 0.94], yOffset: [128, 0] },
-];
-
-const MOBILE_SPECS: ColumnSpec[] = [
-  { range: [0, 0.78], yOffset: [24, 0] },
-  { range: [0.08, 0.92], yOffset: [64, 0] },
-];
+import { ProductWipeCard } from "@/components/catalog/ProductWipeCard";
 
 function useColumnCount(): 2 | 3 | 4 {
   const [cols, setCols] = useState<2 | 3 | 4>(4);
@@ -68,57 +39,31 @@ function chunkRows<T>(items: T[], size: number): T[][] {
   return rows;
 }
 
-function StaircaseCatalogItem({
-  product,
-  colIndex,
-  cols,
-  smoothProgress,
-  reducedMotion,
-}: {
-  product: CatalogProduct;
-  colIndex: number;
-  cols: 2 | 3 | 4;
-  smoothProgress: MotionValue<number>;
-  reducedMotion: boolean;
-}) {
-  const specs =
-    cols === 4 ? DESKTOP_SPECS : cols === 3 ? TABLET_SPECS : MOBILE_SPECS;
-  const spec = specs[colIndex % specs.length];
-
-  const y = useTransform(smoothProgress, spec.range, spec.yOffset, {
-    clamp: true,
-  });
-
-  return (
-    <motion.div
-      style={{ y: reducedMotion ? 0 : y }}
-      className="will-change-transform"
-    >
-      <ProductCard product={product} />
-    </motion.div>
-  );
-}
-
-function CatalogRow({
+function CatalogWipeRow({
   products,
-  cols,
-  reducedMotion,
+  rowIndex,
+  isMobile,
+  revealFirstRowOnMount,
 }: {
   products: CatalogProduct[];
-  cols: 2 | 3 | 4;
-  reducedMotion: boolean;
+  rowIndex: number;
+  isMobile: boolean;
+  revealFirstRowOnMount: boolean;
 }) {
   const rowRef = useRef<HTMLDivElement | null>(null);
-  const { scrollYProgress } = useScroll({
-    target: rowRef,
-    offset: ["start end", "center center"],
-  });
+  const rowInView = useInView(rowRef, { once: true, amount: 0.14 });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 140,
-    damping: 26,
-    restDelta: 0.001,
-  });
+  // On desktop/tablet, Row 0 reveals immediately on fresh page open when enabled;
+  // subsequent rows reveal left-to-right as each row enters the viewport.
+  // On mobile, each individual card reveals on scroll as it enters the viewport.
+  const rowRevealed = isMobile
+    ? undefined
+    : revealFirstRowOnMount && rowIndex === 0
+      ? true
+      : rowInView;
+
+  const baseDelay =
+    !isMobile && revealFirstRowOnMount && rowIndex === 0 ? 0.16 : 0;
 
   return (
     <div
@@ -126,14 +71,15 @@ function CatalogRow({
       className="relative grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4 lg:gap-x-7"
     >
       {products.map((product, colIndex) => (
-        <StaircaseCatalogItem
+        <ProductWipeCard
           key={product.id}
-          product={product}
           colIndex={colIndex}
-          cols={cols}
-          smoothProgress={smoothProgress}
-          reducedMotion={reducedMotion}
-        />
+          rowRevealed={rowRevealed}
+          baseDelay={baseDelay}
+          isMobile={isMobile}
+        >
+          <ProductCard product={product} />
+        </ProductWipeCard>
       ))}
     </div>
   );
@@ -141,30 +87,35 @@ function CatalogRow({
 
 interface CatalogStaircaseGridProps {
   products: CatalogProduct[];
+  /** Trigger Row 1 left-to-right wipe immediately on mount (for above-the-fold catalog pages) */
+  revealFirstRowOnMount?: boolean;
   className?: string;
 }
 
 /**
- * Shared scroll-linked diagonal staircase product grid used across
- * `/perfumes`, `/fragrance-oils`, `/layering-combos`, and upcoming catalog views.
+ * Shared responsive product grid with bottom-to-top curtain wipe reveal:
+ * - Desktop/Tablet: left-to-right row cascade (Row 1 immediately on refresh/load when enabled)
+ * - Mobile: per-card bottom-to-top wipe reveal as the user scrolls
  */
 export function CatalogStaircaseGrid({
   products,
+  revealFirstRowOnMount = false,
   className = "",
 }: CatalogStaircaseGridProps) {
-  const prefersReducedMotion = Boolean(useReducedMotion());
   const cols = useColumnCount();
+  const isMobile = cols === 2;
 
   const rows = useMemo(() => chunkRows(products, cols), [products, cols]);
 
   return (
-    <div className={`space-y-9 sm:space-y-12 lg:space-y-16 ${className}`}>
+    <div className={`space-y-9 sm:space-y-12 lg:space-y-14 ${className}`}>
       {rows.map((rowProducts, rowIndex) => (
-        <CatalogRow
+        <CatalogWipeRow
           key={`catalog-row-${cols}-${rowIndex}`}
           products={rowProducts}
-          cols={cols}
-          reducedMotion={prefersReducedMotion}
+          rowIndex={rowIndex}
+          isMobile={isMobile}
+          revealFirstRowOnMount={revealFirstRowOnMount}
         />
       ))}
     </div>
